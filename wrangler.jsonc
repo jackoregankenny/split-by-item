@@ -1,0 +1,28 @@
+/**
+ * Read only by `wrangler types`, which generates worker-configuration.d.ts.
+ * Deploys use cloudflare.config.ts: keep the bindings here in step with it.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "split-by-item",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The Vite build output is wired in by @cloudflare/vite-plugin, so there is
+  // no `directory` here. Anything under /api always runs the Worker; every
+  // other path is a static asset, falling back to index.html.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // One Durable Object per split, addressed by its six-character room code.
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+}
